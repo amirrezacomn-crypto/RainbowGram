@@ -1,0 +1,43 @@
+name: Build Rainbow Gram APK from ZIP
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: استخراج ZIP
+        run: unzip -o RainbowGram-Android.zip
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.9
+
+      - name: ساخت Debug APK
+        working-directory: RainbowGram
+        run: gradle assembleDebug --stacktrace
+
+      - name: آماده‌سازی APK
+        run: |
+          APK=$(find RainbowGram/app/build/outputs/apk/debug -name "*.apk" | head -n 1)
+          cp "$APK" RainbowGram-Debug.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RainbowGram-Debug
+          path: RainbowGram-Debug.apk
+:::
+
+**نام فایل:**
+```text
+.github/workflows/build-from-zip.yml
